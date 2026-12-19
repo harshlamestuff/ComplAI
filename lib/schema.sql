@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS users(id text primary key,name text not null,login text unique not null,password text not null,role text not null check(role in ('student','faculty','admin')));
+CREATE TABLE IF NOT EXISTS sessions(token text primary key, uid text not null references users(id),expires bigint not null);
+CREATE TABLE IF NOT EXISTS categories(name text primary key, department text not null, assignee text references users(id), hours integer not null default 72);
+CREATE TABLE IF NOT EXISTS issues(id text primary key,title text not null,place text not null,category text not null,department text not null,assignee text references users(id),status text not null,priority text not null,reason text not null,fingerprint text,created bigint not null,updated bigint not null,due bigint not null,reminded integer not null default 0,linked text references issues(id),num integer);
+CREATE UNIQUE INDEX IF NOT EXISTS active_group ON issues(fingerprint) WHERE fingerprint IS NOT NULL AND status NOT IN ('Resolved','Rejected');
+CREATE TABLE IF NOT EXISTS reports(id text primary key,issue text not null references issues(id),author text not null references users(id),body text not null,created bigint not null);
+CREATE INDEX IF NOT EXISTS report_access ON reports(author,issue);
+CREATE TABLE IF NOT EXISTS events(id text primary key,issue text not null references issues(id),actor text references users(id),previous text not null,status text not null,note text not null,created bigint not null,private_to text references users(id));
+CREATE INDEX IF NOT EXISTS issue_events ON events(issue,created);
+CREATE TABLE IF NOT EXISTS attempts(id text primary key,n integer not null,expires bigint not null);
+CREATE TABLE IF NOT EXISTS admin_log(id text primary key,actor text references users(id),action text not null,target text not null,created bigint not null);
